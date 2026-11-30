@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Club, Player, TrackPublishedLink
+from .models import Club, Feedback, Player, TrackPublishedLink
 
 @admin.register(Club)
 class ClubAdmin(admin.ModelAdmin):
@@ -50,3 +50,12 @@ class TrackPublishedLinkAdmin(admin.ModelAdmin):
     search_fields = ["track__name", "track__isrc", "club__club_name", "url"]
     list_filter = ["platform", "club", "created"]
     raw_id_fields = ["club", "track"]
+
+
+@admin.register(Feedback)
+class FeedbackAdmin(admin.ModelAdmin):
+    list_display = ['uuid', 'user', 'club', 'email', 'email_sent', 'submitted_at', 'created']
+    search_fields = ['uuid', 'user__email', 'email', 'message', 'club__club_name']
+    list_filter = ['email_sent', 'submitted_at', 'created']
+    readonly_fields = ['uuid', 'user', 'club', 'email_sent', 'email_error', 'submitted_at', 'created', 'updated']
+    raw_id_fields = ['user', 'club']

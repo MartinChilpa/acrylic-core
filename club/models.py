@@ -187,3 +187,36 @@ class TrackPublishedLink(BaseModel):
 
     def __str__(self) -> str:
         return f"{self.club_id}:{self.track_id}:{self.platform}"
+
+
+class Feedback(BaseModel):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name='club_feedback',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    club = models.ForeignKey(
+        Club,
+        related_name='feedback',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    message = models.TextField()
+    email = models.EmailField()
+    website = models.URLField(max_length=2048, blank=True, default='')
+    submitted_at = models.DateTimeField()
+    email_sent = models.BooleanField(default=False)
+    email_error = models.TextField(blank=True, default='')
+
+    class Meta:
+        ordering = ['-created']
+        indexes = BaseModel.Meta.indexes + [
+            models.Index(fields=['user', 'created']),
+            models.Index(fields=['club', 'created']),
+        ]
+
+    def __str__(self):
+        return f'Feedback {self.uuid} from {self.email}'

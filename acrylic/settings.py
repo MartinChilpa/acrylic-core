@@ -475,3 +475,5 @@ sentry_sdk.init(
     # django.contrib.auth) you may enable sending PII data.
     send_default_pii=True
 )
+
+FEEDBACK_NOTIFICATION_EMAIL = os.environ.get('FEEDBACK_NOTIFICATION_EMAIL', 'hello@acrylic.la')

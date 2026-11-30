@@ -8,8 +8,9 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from catalog.models import Track
-from club.models import Club, Project, ProjectTrack, TrackFavorite, TrackPublishedLink
+from club.models import Club, Feedback, Project, ProjectTrack, TrackFavorite, TrackPublishedLink
 from club.serializers import (
+    FeedbackSerializer,
     TeamConfigSerializer,
     TeamPlayerSerializer,
     ProjectSerializer,
@@ -210,3 +211,31 @@ class TeamViewSet(viewsets.GenericViewSet):
         players_qs = club.players.filter(is_active=True).order_by("name")
         serializer = TeamPlayerSerializer(players_qs, many=True)
         return Response({"team_slug": club.slug, "players": serializer.data})
+
+
+class ClubFeedbackViewSet(viewsets.GenericViewSet):
+    permission_classes = [IsAuthenticated]
+    serializer_class = FeedbackSerializer
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        feedback = serializer.save()
+
+        from club.tasks import send_feedback_notification_sync
+
+        try:
+            send_feedback_notification_sync(feedback.id)
+        except Exception as exc:
+            feedback.email_error = str(exc)
+            feedback.save(update_fields=['email_error', 'updated'])
+
+        return Response(
+            {
+                'uuid': str(feedback.uuid),
+                'user_id': feedback.user_id,
+                'message': 'Feedback submitted successfully.',
+            },
+            status=status.HTTP_201_CREATED,
+        )

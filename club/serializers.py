@@ -3,7 +3,7 @@ from rest_framework import serializers
 
 from catalog.models import Track
 from catalog.serializers import TrackSerializer
-from club.models import Club, Player, Project, ProjectTrack, TrackFavorite, TrackPublishedLink
+from club.models import Club, Feedback, Player, Project, ProjectTrack, TrackFavorite, TrackPublishedLink
 
 
 class TeamConfigSerializer(serializers.ModelSerializer):
@@ -268,3 +268,39 @@ class TrackPublishedLinkSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {"url": "This published link already exists for this track."}
             )
+
+
+class FeedbackSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Feedback
+        fields = (
+            'uuid',
+            'message',
+            'email',
+            'website',
+            'submitted_at',
+            'created',
+            'updated',
+            'email_sent',
+        )
+        read_only_fields = (
+            'uuid',
+            'created',
+            'updated',
+            'email_sent',
+        )
+
+    def validate_message(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError('Message cannot be empty.')
+        return value
+
+    def create(self, validated_data):
+        request = self.context['request']
+        club = getattr(request.user, 'club', None)
+        return Feedback.objects.create(
+            user=request.user,
+            club=club,
+            **validated_data,
+        )

@@ -66,6 +66,7 @@ router.register('my-club/favorites', club_views.ClubFavoritesViewSet, basename='
 router.register('my-club/projects', club_views.ClubProjectViewSet, basename='club-projects')
 router.register('my-club/published-links', club_views.ClubPublishedLinkViewSet, basename='club-published-links')
 router.register('my-club/licenses', license_views.LicenseViewSet, basename='license')
+router.register('my-club/feedback', club_views.ClubFeedbackViewSet, basename='club-feedback')
 
 # buyer account
 # tbd
