@@ -21,6 +21,7 @@ class Artist(BaseModel):
     # label that manages this artist (one label per artist).
     label = models.ForeignKey('label.Label', related_name='artists', on_delete=models.PROTECT, blank=True, null=True)
     name = models.CharField(max_length=250)
+    genre = models.CharField(max_length=100, blank=True, default='')
     slug = models.SlugField(max_length=100, blank=True) # slug for artist URL
     isni = models.CharField('ISNI', max_length=16, blank=True) # ISNI ISO format
     bio = models.TextField(blank=True)

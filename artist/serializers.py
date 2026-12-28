@@ -17,4 +17,4 @@ class ArtistSerializer(serializers.ModelSerializer):
 class ArtistUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Artist
-        fields = ['name', 'bio', 'slug', 'hometown', 'country', 'image', 'background_image']
+        fields = ['name', 'genre', 'bio', 'slug', 'hometown', 'country', 'image', 'background_image']
