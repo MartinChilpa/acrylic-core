@@ -206,6 +206,7 @@ class Track(BaseModel):
     youtube_restriction = models.CharField(max_length=255, blank=True, null=True)
     archival = models.PositiveIntegerField(null=True, blank=True)
     extended_commercial_use = models.BooleanField(default=False)
+    boost = models.BooleanField(default=True)
 
     #moods
     #cultures
